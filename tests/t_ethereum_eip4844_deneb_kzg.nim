@@ -146,21 +146,25 @@ TestVectorsDir.testGen(verify_blob_kzg_proof_batch, "kzg-mainnet", testVector):
     else:
       nil
 
-  let status = verify_blob_kzg_proof_batch(
-                 ctx,
-                 blobs.asUnchecked(),
-                 commitments.asUnchecked(),
-                 proofs.asUnchecked(),
-                 blobs.len,
-                 randomBlinding)
-  stdout.write "[" & $status & "]\n"
+  # All-zero bytes select the Fiat-Shamir fallback for the blinding factor
+  let noRandomness = default(array[32, byte])
 
-  if status == cttEthKzg_Success:
-    doAssert testVector["output"].content == "true"
-  elif status == cttEthKzg_VerificationFailure:
-    doAssert testVector["output"].content == "false"
-  else:
-    doAssert testVector["output"].content == "null"
+  for secureRandomBytes in [randomBlinding, noRandomness]:
+    let status = verify_blob_kzg_proof_batch(
+                   ctx,
+                   blobs.asUnchecked(),
+                   commitments.asUnchecked(),
+                   proofs.asUnchecked(),
+                   blobs.len,
+                   secureRandomBytes)
+    stdout.write "[" & $status & "]\n"
+
+    if status == cttEthKzg_Success:
+      doAssert testVector["output"].content == "true"
+    elif status == cttEthKzg_VerificationFailure:
+      doAssert testVector["output"].content == "false"
+    else:
+      doAssert testVector["output"].content == "null"
 
 proc test_batch_blinding_factor_fiat_shamir() =
   ## The fallback blinding factor must follow the transcript of verify_kzg_proof_batch:
