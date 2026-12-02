@@ -383,15 +383,10 @@ proc verify_blob_kzg_proof_batch_parallel*(
         if secureRandomBytes[i] != byte 0:
           randomBlindingFr.fromDigest(secureRandomBytes)
           break blinding
-      # 2. If it's 0 (how?!), we just hash all the Fiat-Shamir opening_challenges
-      var transcript: sha256
-      transcript.init()
-      transcript.update(RANDOM_CHALLENGE_KZG_BATCH_DOMAIN)
-      transcript.update(cast[ptr UncheckedArray[byte]](opening_challenges).toOpenArray(0, n*sizeof(Fr[BLS12_381])-1))
-
-      var blindingBytes {.noInit.}: array[32, byte]
-      transcript.finish(blindingBytes)
-      randomBlindingFr.fromDigest(blindingBytes)
+      # 2. If it's 0 (how?!), we hash the whole batch
+      randomBlindingFr.batchBlindingFactorFiatShamir(
+        commitments_bytes, opening_challenges, evals_at_challenges,
+        proof_bytes, n)
 
     # TODO: use parallel prefix product for parallel powers compute
     let linearIndepRandNumbers = allocHeapArrayAligned(Fr[BLS12_381], n, alignment = 64)

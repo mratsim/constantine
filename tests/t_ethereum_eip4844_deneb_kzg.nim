@@ -12,7 +12,10 @@ import
   # Internals
   constantine/hashes,
   constantine/serialization/codecs,
-  constantine/ethereum_eip4844_kzg,
+  constantine/ethereum_eip4844_kzg {.all.},
+  constantine/named/algebras,
+  constantine/math/arithmetic,
+  constantine/math/io/[io_bigints, io_fields],
   # Test utilities
   ./testutils/eth_consensus_utils
 
@@ -159,6 +162,37 @@ TestVectorsDir.testGen(verify_blob_kzg_proof_batch, "kzg-mainnet", testVector):
   else:
     doAssert testVector["output"].content == "null"
 
+proc test_batch_blinding_factor_fiat_shamir() =
+  ## The fallback blinding factor must follow the transcript of verify_kzg_proof_batch:
+  ## RANDOM_CHALLENGE_KZG_BATCH_DOMAIN || degree || n || (commitment || z || y || proof)*
+  ## https://github.com/ethereum/consensus-specs/blob/v1.6.1/specs/deneb/polynomial-commitments.md#verify_kzg_proof_batch
+  ## The expected value is computed independently with Python's hashlib.
+  const n = 2
+  var commitments: array[n, array[BYTES_PER_COMMITMENT, byte]]
+  var proofs: array[n, array[BYTES_PER_PROOF, byte]]
+  var zs: array[n, Fr[BLS12_381]]
+  var ys: array[n, Fr[BLS12_381].getBigInt()]
+  for i in 0 ..< n:
+    for j in 0 ..< BYTES_PER_COMMITMENT:
+      commitments[i][j] = byte(0x10 + i)
+    for j in 0 ..< BYTES_PER_PROOF:
+      proofs[i][j] = byte(0x20 + i)
+    zs[i].fromUint(uint64(i + 1))
+    ys[i].fromUint(uint64(100 + i))
+
+  var r {.noInit.}: Fr[BLS12_381]
+  r.batchBlindingFactorFiatShamir(
+    cast[ptr UncheckedArray[array[BYTES_PER_COMMITMENT, byte]]](commitments[0].addr),
+    cast[ptr UncheckedArray[Fr[BLS12_381]]](zs[0].addr),
+    cast[ptr UncheckedArray[Fr[BLS12_381].getBigInt()]](ys[0].addr),
+    cast[ptr UncheckedArray[array[BYTES_PER_PROOF, byte]]](proofs[0].addr),
+    n)
+
+  let expected = Fr[BLS12_381].fromHex("0x2553bbfb4cc0b55a9ab92c50970c656b54c13a2b61980f7365f7e153e8f5637f")
+  doAssert bool(r == expected), block:
+    "\nr:        " & r.toHex() &
+    "\nexpected: " & expected.toHex() & "\n"
+
 block:
   suite "Ethereum Deneb Hardfork / EIP-4844 / Proto-Danksharding / KZG Polynomial Commitments":
     let ctx = getTrustedSetup()
@@ -180,5 +214,8 @@ block:
 
     test "verify_blob_kzg_proof_batch(blobs: ptr UncheckedArray[array[4096, byte]], commitments: ptr UncheckedArray[array[BYTES_PER_COMMITMENT, byte]], proofs: ptr UncheckedArray[array[BYTES_PER_PROOF, byte]], n: int, secureRandomBytes: array[32, byte])":
       ctx.test_verify_blob_kzg_proof_batch()
+
+    test "verify_blob_kzg_proof_batch: the Fiat-Shamir fallback blinding factor binds the whole batch":
+      test_batch_blinding_factor_fiat_shamir()
 
     ctx.delete()
