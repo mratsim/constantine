@@ -786,15 +786,13 @@ const useSanitizers = [
   "tests/t_ethereum_evm_modexp.nim",
   "tests/t_etherem_evm_precompiles.nim",
 ]
-# Tests that load YAML test vectors: NimYAML's DOM (YamlNode) may contain cycles
-# and is only available with ORC, but releaseBuildOptions() forces --mm:arc.
-const useOrc = [
-  "tests/t_ethereum_eip4844_deneb_kzg.nim",
-  "tests/t_ethereum_eip4844_deneb_kzg_parallel.nim",
-  "tests/t_eth_eip7594_peerdas.nim",
-  "tests/eth_eip7594_peerdas/t_cells_and_kzg_proofs_opt.nim",
-  "tests/eth_eip7594_peerdas/t_compute_cells_opt.nim",
-]
+# Tests that load YAML test vectors need ORC: NimYAML's DOM (YamlNode) may contain cycles.
+# They declare `--mm:orc` in their `<test>.nim.cfg`, but releaseBuildOptions() passes
+# `--mm:arc` on the command line, which takes priority over config files.
+# So we re-apply it on the command line, after releaseBuildOptions().
+proc needsOrc(path: string): bool =
+  let cfg = path & ".cfg"
+  fileExists(cfg) and "--mm:orc" in readFile(cfg)
 
 when defined(windows):
   # UBSAN is not available on mingw
@@ -841,7 +839,7 @@ proc setupTestCommand(flags, path: string): string =
   return "nim c -r" &
     flags &
     releaseBuildOptions() &
-    (if path in useOrc: " --mm:orc " else: "") & # Must come after releaseBuildOptions() to override --mm:arc
+    (if path.needsOrc(): " --mm:orc " else: "") & # Must come after releaseBuildOptions() to override --mm:arc
     " --outdir:build/test_suite " &
     &" --nimcache:nimcache/{path} " &
     path
