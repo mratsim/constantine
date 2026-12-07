@@ -107,7 +107,7 @@ proc getEnvVars(): tuple[useAsmIfAble, force32, forceLto, useLtoDefault: bool] =
 # Library compilation
 # ----------------------------------------------------------------
 
-func compilerFlags(): string =
+func compilerFlags(forceArc = true): string =
   # -d:danger --opt:size
   #           to avoid boundsCheck and overflowChecks that would trigger exceptions or allocations in a crypto library.
   #           Those are internally guaranteed at compile-time by fixed-sized array
@@ -148,7 +148,8 @@ func compilerFlags(): string =
   " -d:danger " &
   # " --opt:size " &
   " --panics:on -d:noSignalHandler " &
-  " --mm:arc -d:useMalloc " &
+  (if forceArc: " --mm:arc " else: "") &
+  " -d:useMalloc " &
   " --verbosity:0 --hints:off --warnings:off " &
   " --passC:-fno-semantic-interposition " &
   " --passC:-falign-functions=64 " &
@@ -159,7 +160,7 @@ type BuildMode = enum
   bmStaticLib
   bmDynamicLib
 
-proc releaseBuildOptions(buildMode = bmBinary): string =
+proc releaseBuildOptions(buildMode = bmBinary, forceArc = true): string =
 
   let compiler = if existsEnv"CC": " --cc:" & getEnv"CC"
                  else: ""
@@ -247,7 +248,7 @@ proc releaseBuildOptions(buildMode = bmBinary): string =
     # stackSizeFlag &
     osSpecific &
     threadLocalStorage &
-    compilerFlags()
+    compilerFlags(forceArc)
 
 proc genDynamicLib(outdir, nimcache: string) =
   proc compile(libName: string, flags = "") =
@@ -837,7 +838,9 @@ proc clearParallelBuild() =
 proc setupTestCommand(flags, path: string): string =
   return "nim c -r" &
     flags &
-    releaseBuildOptions() &
+    # The memory manager comes from config files instead of the command line (which would take priority):
+    # --mm:arc from the root nim.cfg, overridden by `<test>.nim.cfg` for tests that need ORC (NimYAML).
+    releaseBuildOptions(forceArc = false) &
     " --outdir:build/test_suite " &
     &" --nimcache:nimcache/{path} " &
     path
