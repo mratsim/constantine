@@ -659,6 +659,7 @@ const testDesc: seq[tuple[path: string, useGMP: bool]] = @[
   # NOTE: Requires OpenSSL version >=v3.3 for Keccak256 support
   # ("tests/ecdsa/t_ecdsa_verify_openssl.nim", false),
   ("tests/lean_sphincs/t_lean_sphincs.nim", false),
+  ("tests/lean_sphincs/t_lean_sphincs_parallel.nim", false),
 
   # Proof systems
   # ----------------------------------------------------------

@@ -178,6 +178,29 @@ suite "leanSPHINCS signatures":
         checkpoint "accepted a signature with byte " & $p & " flipped"
     check: refused == positions.len
 
+  test "A signing key gives the public key and signatures of its secret key":
+    proc signingKeyMatchesSecretKey() =
+      # In a proc: a signing key is 32 KiB, too big a global for the macOS linker's alignment
+      let sk = knownAnswerKey()
+      var signingKey: LeanSphincsSigningKey
+      signingKey.init(sk)
+      var pk, fromSigningKey: LeanSphincsPublicKey
+      pk.keyGen(sk)
+      fromSigningKey.publicKey(signingKey)
+      check: fromSigningKey.raw == pk.raw
+
+      for k in 0 ..< 3:
+        var message = knownAnswerMessage()
+        message[0] = message[0] xor byte(k)
+        var fromSecretKey, fromSigningKeySig: LeanSphincsSignature
+        check:
+          fromSecretKey.sign(sk, message)
+          fromSigningKeySig.sign(signingKey, message)
+          fromSigningKeySig.raw == fromSecretKey.raw
+          verify(pk, message, fromSigningKeySig)
+
+    signingKeyMatchesSecretKey()
+
   test "EthLib key_gen cases, with the known answer":
     for c in cases("key_gen"):
       checkpoint c.name
