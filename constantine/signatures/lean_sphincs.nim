@@ -244,12 +244,19 @@ func squeezeTruncated(s: array[25, uint64]): Digest {.inline.} =
   for i in 0 ..< N:
     result[i] = byte(s[i div 8] shr (8*(i mod 8)))
 
-func wipe(s: var array[25, uint64]) {.inline.} =
-  ## Zero a state that absorbed secret data.
-  ## Keccak-f is a permutation, so the permuted state gives back its input.
-  ## Volatile stores: the compiler cannot drop them, although the state is not read again.
-  for i in 0 ..< s.len:
-    volatileStore(s[i].addr, 0'u64)
+func wipe[T](x: var T) {.inline.} =
+  ## Zero `x`, which held secret data: a Keccak state, a context or a digest.
+  ## Keccak-f is a permutation, so a permuted state gives back its input.
+  ## Volatile stores: the compiler cannot drop them, although `x` is not read again.
+  ## (`KeccakContext.clear` makes no such guarantee.)
+  when sizeof(T) mod 8 == 0 and alignof(T) mod 8 == 0:
+    let words = cast[ptr UncheckedArray[uint64]](x.addr)
+    for i in 0 ..< sizeof(T) div 8:
+      volatileStore(words[i].addr, 0'u64)
+  else:
+    let bytes = cast[ptr UncheckedArray[byte]](x.addr)
+    for i in 0 ..< sizeof(T):
+      volatileStore(bytes[i].addr, 0'u8)
 
 func finishTruncated(ctx: var keccak256): Digest {.inline.} =
   ## `Trunc_n` of the Keccak-256 digest
@@ -302,12 +309,13 @@ func expand(sk: LeanSphincsSecretKey): ExpandedKey =
     ctx.update([domain])
     var digest {.noInit.}: array[32, byte]
     ctx.finish(digest)
-    ctx.clear() # It absorbed SK.seed
+    ctx.wipe() # It absorbed SK.seed
     if domain == 0:
       for i in 0 ..< N:
         result.pkSeed[i] = digest[i]
     else:
       result.skPrf = digest
+    digest.wipe() # SK.prf, or the rest of PK.seed's hash
 
 func prfMsg(skPrf: array[32, byte], optRand: Digest, message: array[LeanSphincsMessageSize, byte]): Digest =
   ## PRF_msg(SK.prf, opt_rand, M') = Trunc_n(Keccak-256(SK.prf | opt_rand | M'))
@@ -321,7 +329,7 @@ func prfMsg(skPrf: array[32, byte], optRand: Digest, message: array[LeanSphincsM
   ctx.update(SeedTag)
   ctx.update(message)
   result = ctx.finishTruncated()
-  ctx.clear() # It absorbed SK.prf
+  ctx.wipe() # It absorbed SK.prf
 
 func hMsg(r, pkSeed, pkRoot: Digest,
           message: array[LeanSphincsMessageSize, byte]): array[32*DigestCalls, byte] =
