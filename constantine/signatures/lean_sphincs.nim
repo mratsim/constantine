@@ -7,6 +7,7 @@
 # at your option. This file may not be copied, modified, or distributed except according to those terms.
 
 import
+  std/volatile,
   constantine/hashes,
   constantine/serialization/endians
 
@@ -243,6 +244,13 @@ func squeezeTruncated(s: array[25, uint64]): Digest {.inline.} =
   for i in 0 ..< N:
     result[i] = byte(s[i div 8] shr (8*(i mod 8)))
 
+func wipe(s: var array[25, uint64]) {.inline.} =
+  ## Zero a state that absorbed secret data.
+  ## Keccak-f is a permutation, so the permuted state gives back its input.
+  ## Volatile stores: the compiler cannot drop them, although the state is not read again.
+  for i in 0 ..< s.len:
+    volatileStore(s[i].addr, 0'u64)
+
 func finishTruncated(ctx: var keccak256): Digest {.inline.} =
   ## `Trunc_n` of the Keccak-256 digest
   var digest {.noInit.}: array[32, byte]
@@ -266,7 +274,9 @@ func th(pkSeed: Digest, adrs: Adrs, m: openArray[byte]): Digest =
     s.xorLanes(6, m)
     if m.len == N: s.padAndPermute(N + AdrsLen + N)
     else: s.padAndPermute(N + AdrsLen + 2*N)
-    return s.squeezeTruncated()
+    result = s.squeezeTruncated()
+    s.wipe() # M may be secret: SK.seed for PRF, a chain value, a FORS secret
+    return
   var ctx = prefixed(pkSeed, adrs)
   ctx.update(m)
   ctx.finishTruncated()
