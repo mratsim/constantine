@@ -292,6 +292,7 @@ func expand(sk: LeanSphincsSecretKey): ExpandedKey =
     ctx.update([domain])
     var digest {.noInit.}: array[32, byte]
     ctx.finish(digest)
+    ctx.clear() # It absorbed SK.seed
     if domain == 0:
       for i in 0 ..< N:
         result.pkSeed[i] = digest[i]
@@ -309,7 +310,8 @@ func prfMsg(skPrf: array[32, byte], optRand: Digest, message: array[LeanSphincsM
   ctx.update([0'u8, byte(SeedTag.len)])
   ctx.update(SeedTag)
   ctx.update(message)
-  ctx.finishTruncated()
+  result = ctx.finishTruncated()
+  ctx.clear() # It absorbed SK.prf
 
 func hMsg(r, pkSeed, pkRoot: Digest,
           message: array[LeanSphincsMessageSize, byte]): array[32*DigestCalls, byte] =
