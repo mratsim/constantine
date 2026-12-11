@@ -129,7 +129,7 @@ func fromDecimal*(dst: var FF, decimalString: string) =
   ##
   ## Return true if conversion is successful
   ##
-  ## Return false if an error occured:
+  ## Return false if an error occurred:
   ## - There is not enough space in the BigInt
   ## - An invalid character was found
   # TODO: review API, should return bool
