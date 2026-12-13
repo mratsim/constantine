@@ -31,132 +31,95 @@ func precompute_tonelli_shanks_addchain*(
   ## Does a^Banderwagon_TonelliShanks_exponent
   ## via an addition-chain
 
+  # Addition chain for (p - 1 - 2^32) / 2^33 (same prime as BLS12-381 Fr): 255 operations (220 squarings, 35 multiplications)
+  # Source: https://github.com/verifyhash/bls12-381-addition-chains (doi:10.5281/zenodo.25039706)
   var
-    x10       {.noInit.}: Fp[Banderwagon]
-    x100      {.noInit.}: Fp[Banderwagon]
-    x110      {.noInit.}: Fp[Banderwagon]
-    x1100     {.noInit.}: Fp[Banderwagon]
-    x10010    {.noInit.}: Fp[Banderwagon]
-    x10011    {.noInit.}: Fp[Banderwagon]
-    x10110    {.noInit.}: Fp[Banderwagon]
-    x11000    {.noInit.}: Fp[Banderwagon]
-    x11010    {.noInit.}: Fp[Banderwagon]
-    x100010   {.noInit.}: Fp[Banderwagon]
-    x110101   {.noInit.}: Fp[Banderwagon]
-    x111011   {.noInit.}: Fp[Banderwagon]
-    x1001011  {.noInit.}: Fp[Banderwagon]
-    x1001101  {.noInit.}: Fp[Banderwagon]
-    x1010101  {.noInit.}: Fp[Banderwagon]
-    x1100111  {.noInit.}: Fp[Banderwagon]
-    x1101001  {.noInit.}: Fp[Banderwagon]
-    x10000011 {.noInit.}: Fp[Banderwagon]
-    x10011001 {.noInit.}: Fp[Banderwagon]
-    x10011101 {.noInit.}: Fp[Banderwagon]
-    x10111111 {.noInit.}: Fp[Banderwagon]
-    x11010111 {.noInit.}: Fp[Banderwagon]
-    x11011011 {.noInit.}: Fp[Banderwagon]
-    x11100111 {.noInit.}: Fp[Banderwagon]
-    x11101111 {.noInit.}: Fp[Banderwagon]
-    x11111111 {.noInit.}: Fp[Banderwagon]
+    t1  {.noInit.}: Fp[Banderwagon]
+    t2  {.noInit.}: Fp[Banderwagon]
+    t3  {.noInit.}: Fp[Banderwagon]
+    t4  {.noInit.}: Fp[Banderwagon]
+    t5  {.noInit.}: Fp[Banderwagon]
+    t6  {.noInit.}: Fp[Banderwagon]
+    t7  {.noInit.}: Fp[Banderwagon]
+    t8  {.noInit.}: Fp[Banderwagon]
+    t9  {.noInit.}: Fp[Banderwagon]
+    t10 {.noInit.}: Fp[Banderwagon]
+    t11 {.noInit.}: Fp[Banderwagon]
+    t12 {.noInit.}: Fp[Banderwagon]
 
-  x10       .square(a)
-  x100      .square(x10)
-  x110      .prod(x10, x100)
-  x1100     .square(x110)
-  x10010    .prod(x110, x1100)
-  x10011    .prod(a, x10010)
-  x10110    .prod(x100, x10010)
-  x11000    .prod(x10, x10110)
-  x11010    .prod(x10, x11000)
-  x100010   .prod(x1100, x10110)
-  x110101   .prod(x10011, x100010)
-  x111011   .prod(x110, x110101)
-  x1001011  .prod(x10110, x110101)
-  x1001101  .prod(x10, x1001011)
-  x1010101  .prod(x11010, x111011)
-  x1100111  .prod(x10010, x1010101)
-  x1101001  .prod(x10, x1100111)
-  x10000011 .prod(x11010, x1101001)
-  x10011001 .prod(x10110, x10000011)
-  x10011101 .prod(x100, x10011001)
-  x10111111 .prod(x100010, x10011101)
-  x11010111 .prod(x11000, x10111111)
-  x11011011 .prod(x100, x11010111)
-  x11100111 .prod(x1100, x11011011)
-  x11101111 .prod(x11000, x11010111)
-  x11111111 .prod(x11000, x11100111)
-  # 26 operations
+  t1.square(a)
+  t1 *= a
+  t2.square(t1)
+  t2 *= t1
+  t3.square(t2)
+  t4.square_repeated(t3, 3)
+  t4 *= t2
+  t5.square(t4)
+  t6.prod(a, t5)
+  t7.prod(t1, t5)
+  t8.square(t7)
+  t8 *= t6
+  t9.square_repeated(t8, 7)
+  t9 *= t6
+  t10.square(t9)
+  t11.prod(t2, t5)
+  t12.prod(t10, t4)
+  # Precomputation: 16 squarings, 9 multiplications (25 operations)
 
   let a = a # Allow aliasing between r and a
 
-  # 26+28 = 54 operations
-  r.square_repeated(x11100111, 8)
-  r *= x11011011
+  r.square_repeated(t10, 7)
+  r *= t8
   r.square_repeated(9)
-  r *= x10011101
+  r *= t4
+  r.square_repeated(4)
+  r *= t1
   r.square_repeated(9)
-
-  # 54 + 20 = 74 operations
-  r *= x10011001
-  r.square_repeated(9)
-  r *= x10011001
-  r.square_repeated(8)
-  r *= x11010111
-
-  # 74 + 27 = 101 operations
+  r *= t8
+  r.square_repeated(11)
+  r *= t8
+  r.square_repeated(2)
+  r *= t7
   r.square_repeated(6)
-  r *= x110101
-  r.square_repeated(10)
-  r *= x10000011
+  r *= a
   r.square_repeated(9)
-
-  # 101 + 19 = 120 operations
-  r *= x1100111
-  r.square_repeated(8)
-  r *= x111011
+  r *= t6
+  r.square_repeated(9)
+  r *= t11
   r.square_repeated(8)
   r *= a
-
-  # 120 + 41 = 160 operations
-  r.square_repeated(14)
-  r *= x1001101
-  r.square_repeated(10)
-  r *= x111011
-  r.square_repeated(15)
-
-  # 161 + 21 = 182 operations
-  r *= x1010101
-  r.square_repeated(10)
-  r *= x11101111
-  r.square_repeated(8)
-  r *= x1101001
-
-  # 182 + 33 = 215 operations
   r.square_repeated(16)
-  r *= x10111111
+  r *= t6
   r.square_repeated(8)
-  r *= x11111111
-  r.square_repeated(7)
-
-  # 215 + 20 = 235 operations
-  r *= x1001011
-  r.square_repeated(9)
-  r *= x11111111
-  r.square_repeated(8)
-  r *= x10111111
-
-  # 235 + 26 = 261 operations
-  r.square_repeated(8)
-  r *= x11111111
-  r.square_repeated(8)
-  r *= x11111111
-  r.square_repeated(8)
-
-  # 261 + 3 = 264 operations
-  r *= x11111111
+  r *= t11
+  r.square_repeated(15)
+  r *= t1
   r.square()
+  r *= t4
+  r.square_repeated(5)
+  r *= t7
+  r.square_repeated(11)
+  r *= t9
+  r.square()
+  r *= t1
+  r.square_repeated(17)
+  r *= t6
+  r.square()
+  r *= t4
+  r.square_repeated(5)
   r *= a
-
+  r.square_repeated(12)
+  r *= t9
+  r.square_repeated(5)
+  r *= t12
+  r.square()
+  r *= t6
+  r.square_repeated(14)
+  r *= t12
+  r.square_repeated(5)
+  r *= t1
+  r.square_repeated(13)
+  r *= t12
 
 # ############################################################
 #

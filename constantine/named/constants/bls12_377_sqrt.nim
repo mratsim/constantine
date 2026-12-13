@@ -32,170 +32,117 @@ func precompute_tonelli_shanks_addchain*(
   ## Does a^BLS12_377_TonelliShanks_exponent
   ## via an addition-chain
 
+  # Addition chain for (p - 1 - 2^46) / 2^47: 377 operations (328 squarings, 49 multiplications)
+  # Source: https://github.com/verifyhash/bls12-377-addition-chains (doi:10.5281/zenodo.25050178)
   var
-    x10       {.noInit.}: Fp[BLS12_377]
-    x11       {.noInit.}: Fp[BLS12_377]
-    x100      {.noInit.}: Fp[BLS12_377]
-    x101      {.noInit.}: Fp[BLS12_377]
-    x111      {.noInit.}: Fp[BLS12_377]
-    x1001     {.noInit.}: Fp[BLS12_377]
-    x1011     {.noInit.}: Fp[BLS12_377]
-    x1111     {.noInit.}: Fp[BLS12_377]
-    x10001    {.noInit.}: Fp[BLS12_377]
-    x10011    {.noInit.}: Fp[BLS12_377]
-    x10111    {.noInit.}: Fp[BLS12_377]
-    x11011    {.noInit.}: Fp[BLS12_377]
-    x11101    {.noInit.}: Fp[BLS12_377]
-    x11111    {.noInit.}: Fp[BLS12_377]
-    x110100   {.noInit.}: Fp[BLS12_377]
-    x11010000 {.noInit.}: Fp[BLS12_377]
-    x11010111 {.noInit.}: Fp[BLS12_377]
+    t1  {.noInit.}: Fp[BLS12_377]
+    t2  {.noInit.}: Fp[BLS12_377]
+    t3  {.noInit.}: Fp[BLS12_377]
+    t4  {.noInit.}: Fp[BLS12_377]
+    t5  {.noInit.}: Fp[BLS12_377]
+    t6  {.noInit.}: Fp[BLS12_377]
+    t7  {.noInit.}: Fp[BLS12_377]
+    t8  {.noInit.}: Fp[BLS12_377]
+    t9  {.noInit.}: Fp[BLS12_377]
+    t10 {.noInit.}: Fp[BLS12_377]
+    t11 {.noInit.}: Fp[BLS12_377]
+    t12 {.noInit.}: Fp[BLS12_377]
+    t13 {.noInit.}: Fp[BLS12_377]
+    t14 {.noInit.}: Fp[BLS12_377]
 
-  x10       .square(a)
-  x11       .prod(a, x10)
-  x100      .prod(a, x11)
-  x101      .prod(a, x100)
-  x111      .prod(x10, x101)
-  x1001     .prod(x10, x111)
-  x1011     .prod(x10, x1001)
-  x1111     .prod(x100, x1011)
-  x10001    .prod(x10, x1111)
-  x10011    .prod(x10, x10001)
-  x10111    .prod(x100, x10011)
-  x11011    .prod(x100, x10111)
-  x11101    .prod(x10, x11011)
-  x11111    .prod(x10, x11101)
-  x110100   .prod(x10111, x11101)
-  x11010000 .square_repeated(x110100, 2)
-  x11010111 .prod(x111, x11010000)
-  # 18 operations
+  t1.square(a)
+  t2.square_repeated(t1, 2)
+  t2 *= t1
+  t3.prod(a, t2)
+  t4.prod(t3, a)
+  t5.prod(t4, t3)
+  t6.prod(t4, t5)
+  t7.square(t6)
+  t8.prod(t7, t5)
+  t9.square(t8)
+  t9 *= t5
+  t10.square_repeated(t9, 2)
+  t10 *= t5
+  t11.prod(t10, t2)
+  t12.prod(t7, t10)
+  t13.prod(t12, t2)
+  t14.square(t11)
+  t14 *= t11
+  # Precomputation: 8 squarings, 12 multiplications (20 operations)
 
-  # 18 + 18 = 36 operations
-  r.square_repeated(x11010111, 8)
-  r *= x11101
-  r.square_repeated(7)
-  r *= x10001
-  r.square()
+  let a = a # Allow aliasing between r and a
 
-  # 36 + 14 = 50 operations
-  r *= a
-  r.square_repeated(9)
-  r *= x10111
-  r.square_repeated(2)
-  r *= x11
-
-  # 50 + 21 = 71 operations
-  r.square_repeated(6)
-  r *= x101
-  r.square_repeated(4)
-  r *= a
-  r.square_repeated(9)
-
-  # 71 + 13 = 84 operations
-  r *= x11101
-  r.square_repeated(5)
-  r *= x1011
-  r.square_repeated(5)
-  r *= x11
-
-  # 84 + 21 = 105 operations
+  r.square_repeated(t10, 6)
+  r *= t8
   r.square_repeated(8)
-  r *= x11101
-  r.square()
-  r *= a
+  r *= t6
+  r.square_repeated(9)
+  r *= t5
+  r.square_repeated(5)
+  r *= t5
+  r.square_repeated(7)
+  r *= t9
+  r.square_repeated(14)
+  r *= t13
+  r.square_repeated(9)
+  r *= t5
+  r.square_repeated(5)
+  r *= t10
   r.square_repeated(10)
-
-  # 105 + 20 = 125 operations
-  r *= x10111
-  r.square_repeated(12)
-  r *= x11011
+  r *= t5
+  r.square_repeated(17)
+  r *= t11
+  r.square_repeated(16)
+  r *= t14
   r.square_repeated(5)
-  r *= x101
-
-  # 125 + 22 = 147 operations
-  r.square_repeated(7)
-  r *= x101
-  r.square_repeated(6)
-  r *= x1001
-  r.square_repeated(7)
-
-  # 147 + 11 = 158 operations
-  r *= x11101
+  r *= t10
+  r.square_repeated(11)
+  r *= t9
   r.square_repeated(5)
-  r *= x10001
-  r.square_repeated(3)
-  r *= x101
-
-  # 158 + 23 = 181 operations
-  r.square_repeated(8)
-  r *= x10001
-  r.square_repeated(6)
-  r *= x11011
-  r.square_repeated(7)
-
-  # 181 + 19 = 200 operations
-  r *= x11111
-  r.square_repeated(4)
-  r *= x11
-  r.square_repeated(12)
-  r *= x1111
-
-  # 200 + 19 = 219 operations
-  r.square_repeated(4)
-  r *= x101
-  r.square_repeated(8)
-  r *= x10011
-  r.square_repeated(5)
-
-  # 219 + 13 = 232 operations
-  r *= x10001
-  r.square_repeated(3)
-  r *= x111
-  r.square_repeated(7)
-  r *= x1111
-
-  # 232 + 22 = 254 operations
-  r.square_repeated(5)
-  r *= x1111
-  r.square_repeated(7)
-  r *= x11011
-  r.square_repeated(8)
-
-  # 254 + 13 = 269 operations
-  r *= x10001
-  r.square_repeated(6)
-  r *= x11111
-  r.square_repeated(6)
-  r *= x11101
-
-  # 269 + 35 = 304 operations
-  r.square_repeated(9)
-  r *= x1001
-  r.square_repeated(5)
-  r *= x1001
-  r.square_repeated(19)
-
-  # 304 + 17 = 321 operations
-  r *= x10111
-  r.square_repeated(8)
-  r *= x1011
-  r.square_repeated(6)
-  r *= x10111
-
-  # 321 + 16 = 337 operations
-  r.square_repeated(4)
-  r *= x101
-  r.square_repeated(4)
   r *= a
+  r.square_repeated(9)
+  r *= t13
+  r.square_repeated(4)
+  r *= t6
+  r.square_repeated(3)
+  r *= t10
+  r.square_repeated(9)
+  r *= a
+  r.square_repeated(4)
+  r *= t3
+  r.square_repeated(8)
+  r *= t12
   r.square_repeated(6)
-
-  # 337 + 29 = 376 operations
-  r *= x11
+  r *= t3
+  r.square_repeated(5)
+  r *= t14
+  r.square_repeated(13)
+  r *= t12
+  r.square_repeated(4)
+  r *= t12
+  r.square_repeated(4)
+  r *= t10
+  r.square_repeated(11)
+  r *= t14
+  r.square_repeated(7)
+  r *= t8
+  r.square_repeated(11)
+  r *= t3
+  r.square_repeated(3)
+  r *= t9
+  r.square_repeated(19)
+  r *= t5
+  r.square_repeated(6)
+  r *= a
+  r.square_repeated(9)
+  r *= t13
+  r.square_repeated(8)
+  r *= t12
+  r.square_repeated(5)
+  r *= t6
   r.square_repeated(29)
   r *= a
-  r.square_repeated(7)
-  r *= x101
-
-  # 376 + 10 = 386 operations
-  r.square_repeated(9)
-  r *= x10001
+  r.square_repeated(15)
+  r *= t10
+  r.square()
+  r *= t10

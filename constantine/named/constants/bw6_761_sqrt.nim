@@ -17,352 +17,245 @@ import
 # ############################################################
 
 func invsqrt_addchain*(r: var Fp[BW6_761], a: Fp[BW6_761]) {.addchain.} =
+  # Addition chain for (p - 3) / 4: 865 operations (756 squarings, 109 multiplications)
+  # Source: https://github.com/verifyhash/bw6-761-addition-chains (doi:10.5281/zenodo.25050180)
   var
-    x10       {.noInit.}: Fp[BW6_761]
-    x11       {.noInit.}: Fp[BW6_761]
-    x101      {.noInit.}: Fp[BW6_761]
-    x111      {.noInit.}: Fp[BW6_761]
-    x1001     {.noInit.}: Fp[BW6_761]
-    x1011     {.noInit.}: Fp[BW6_761]
-    x1101     {.noInit.}: Fp[BW6_761]
-    x1111     {.noInit.}: Fp[BW6_761]
-    x10001    {.noInit.}: Fp[BW6_761]
-    x10010    {.noInit.}: Fp[BW6_761]
-    x10011    {.noInit.}: Fp[BW6_761]
-    x10111    {.noInit.}: Fp[BW6_761]
-    x11001    {.noInit.}: Fp[BW6_761]
-    x11011    {.noInit.}: Fp[BW6_761]
-    x11101    {.noInit.}: Fp[BW6_761]
-    x11111    {.noInit.}: Fp[BW6_761]
-    x100001   {.noInit.}: Fp[BW6_761]
-    x100011   {.noInit.}: Fp[BW6_761]
-    x100101   {.noInit.}: Fp[BW6_761]
-    x100111   {.noInit.}: Fp[BW6_761]
-    x101001   {.noInit.}: Fp[BW6_761]
-    x101011   {.noInit.}: Fp[BW6_761]
-    x101101   {.noInit.}: Fp[BW6_761]
-    x101111   {.noInit.}: Fp[BW6_761]
-    x110001   {.noInit.}: Fp[BW6_761]
-    x110011   {.noInit.}: Fp[BW6_761]
-    x110101   {.noInit.}: Fp[BW6_761]
-    x110111   {.noInit.}: Fp[BW6_761]
-    x111001   {.noInit.}: Fp[BW6_761]
-    x111011   {.noInit.}: Fp[BW6_761]
-    x111101   {.noInit.}: Fp[BW6_761]
-    x1111010  {.noInit.}: Fp[BW6_761]
-    x1111111  {.noInit.}: Fp[BW6_761]
-    x11111110 {.noInit.}: Fp[BW6_761]
-    x11111111 {.noInit.}: Fp[BW6_761]
+    t1  {.noInit.}: Fp[BW6_761]
+    t2  {.noInit.}: Fp[BW6_761]
+    t3  {.noInit.}: Fp[BW6_761]
+    t4  {.noInit.}: Fp[BW6_761]
+    t5  {.noInit.}: Fp[BW6_761]
+    t6  {.noInit.}: Fp[BW6_761]
+    t7  {.noInit.}: Fp[BW6_761]
+    t8  {.noInit.}: Fp[BW6_761]
+    t9  {.noInit.}: Fp[BW6_761]
+    t10 {.noInit.}: Fp[BW6_761]
+    t11 {.noInit.}: Fp[BW6_761]
+    t12 {.noInit.}: Fp[BW6_761]
+    t13 {.noInit.}: Fp[BW6_761]
+    t14 {.noInit.}: Fp[BW6_761]
+    t15 {.noInit.}: Fp[BW6_761]
+    t16 {.noInit.}: Fp[BW6_761]
+    t17 {.noInit.}: Fp[BW6_761]
+    t18 {.noInit.}: Fp[BW6_761]
+    t19 {.noInit.}: Fp[BW6_761]
+    t20 {.noInit.}: Fp[BW6_761]
+    t21 {.noInit.}: Fp[BW6_761]
+    t22 {.noInit.}: Fp[BW6_761]
+    t23 {.noInit.}: Fp[BW6_761]
 
-  x10       .square(a)
-  x11       .prod(a, x10)
-  x101      .prod(x10, x11)
-  x111      .prod(x10, x101)
-  x1001     .prod(x10, x111)
-  x1011     .prod(x10, x1001)
-  x1101     .prod(x10, x1011)
-  x1111     .prod(x10, x1101)
-  x10001    .prod(x10, x1111)
-  x10010    .prod(a, x10001)
-  x10011    .prod(a, x10010)
-  x10111    .prod(x101, x10010)
-  x11001    .prod(x10, x10111)
-  x11011    .prod(x10, x11001)
-  x11101    .prod(x10, x11011)
-  x11111    .prod(x10, x11101)
-  x100001   .prod(x10, x11111)
-  x100011   .prod(x10, x100001)
-  x100101   .prod(x10, x100011)
-  x100111   .prod(x10, x100101)
-  x101001   .prod(x10, x100111)
-  x101011   .prod(x10, x101001)
-  x101101   .prod(x10, x101011)
-  x101111   .prod(x10, x101101)
-  x110001   .prod(x10, x101111)
-  x110011   .prod(x10, x110001)
-  x110101   .prod(x10, x110011)
-  x110111   .prod(x10, x110101)
-  x111001   .prod(x10, x110111)
-  x111011   .prod(x10, x111001)
-  x111101   .prod(x10, x111011)
-  x1111010  .square(x111101)
-  x1111111  .prod(x101, x1111010)
-  x11111110 .square(x1111111)
-  x11111111 .prod(a, x11111110)
-  # 35 operations
+  t1.square(a)
+  t2.prod(a, t1)
+  t3.square(t1)
+  t4.square(t3)
+  t5.prod(t4, t2)
+  t6.prod(t4, t5)
+  t7.square(t6)
+  t8.prod(t6, t7)
+  t9.prod(t3, t8)
+  t10.prod(t4, t8)
+  t11.prod(t10, t4)
+  t12.square(t11)
+  t13.prod(t5, t12)
+  t14.prod(t4, t13)
+  t15.square(t14)
+  t15 *= t13
+  t16.prod(t1, t15)
+  t17.square(t16)
+  t17 *= t14
+  t18.prod(t16, t12)
+  t19.prod(t13, t1)
+  t20.prod(t14, t4)
+  t21.square(t17)
+  t22.prod(t9, t21)
+  t23.square(t8)
+  t23 *= a
+  # Precomputation: 9 squarings, 17 multiplications (26 operations)
 
-  # 35 + 8 = 43 operations
-  r.prod(x100001, x11111111)
-  r.square_repeated(3)
-  r *= x10111
-  r.square_repeated(2)
-  r *= a
+  let a = a # Allow aliasing between r and a
 
-  # 43 + 22 = 65 operations
-  r.square_repeated(9)
-  r *= x1001
-  r.square_repeated(7)
-  r *= x11111
-  r.square_repeated(4)
-
-  # 65 + 17 = 82 operations
-  r *= x111
-  r.square_repeated(9)
-  r *= x1111
-  r.square_repeated(5)
-  r *= x111
-
-  # 82 + 29 = 111 operations
-  r.square_repeated(11)
-  r *= x101011
-  r.square_repeated(7)
-  r *= x100011
-  r.square_repeated(9)
-
-  # 111 + 28 = 139 operations
-  r *= x11111
-  r.square_repeated(8)
-  r *= x100101
+  r.square_repeated(t21, 2)
+  r *= t14
   r.square_repeated(17)
-  r *= x100111
-
-  # 139 + 22 = 161 operations
-  r.square_repeated(4)
-  r *= x1101
-  r.square_repeated(9)
-  r *= x11111111
-  r.square_repeated(7)
-
-  # 161 + 15 = 176 operations
-  r *= x11111
-  r.square_repeated(6)
-  r *= x10111
-  r.square_repeated(6)
-  r *= x1001
-
-  # 176 + 22 = 198 operations
-  r.square_repeated(4)
-  r *= x11
-  r.square_repeated(6)
-  r *= x11
-  r.square_repeated(10)
-
-  # 198 + 16 = 214 operations
-  r *= x110101
-  r.square_repeated(2)
-  r *= a
-  r.square_repeated(11)
-  r *= x11101
-
-  # 214 + 28 = 238 operations
-  r.square_repeated(6)
-  r *= x101
-  r.square_repeated(7)
-  r *= x1101
-  r.square_repeated(9)
-
-  # 238 + 21 = 259 operations
-  r *= x100001
-  r.square_repeated(7)
-  r *= x100101
-  r.square_repeated(11)
-  r *= x100111
-
-  # 259 + 28 = 287 operations
-  r.square_repeated(7)
-  r *= x101111
-  r.square_repeated(6)
-  r *= x11111
+  r *= t22
+  r.square_repeated(3)
+  r *= t19
+  r.square_repeated(14)
+  r *= t15
   r.square_repeated(13)
-
-  # 287 + 25 = 302 operations
-  r *= x100001
-  r.square_repeated(6)
-  r *= x111011
-  r.square_repeated(6)
-  r *= x111001
-
-  # 302 + 27 = 329 operations
-  r.square_repeated(10)
-  r *= x10111
-  r.square_repeated(11)
-  r *= x111101
-  r.square_repeated(4)
-
-  # 329 + 17 = 346 operations
-  r *= x1101
-  r.square_repeated(8)
-  r *= x110001
-  r.square_repeated(6)
-  r *= x110001
-
-  # 346 + 20 = 366 operations
+  r *= t20
   r.square_repeated(5)
-  r *= x11001
-  r.square_repeated(3)
-  r *= x11
+  r *= t2
   r.square_repeated(10)
-
-  # 366 + 16 = 382 operations
-  r *= x100111
-  r.square_repeated(5)
-  r *= x1001
-  r.square_repeated(8)
-  r *= x11001
-
-  # 382 + 25 = 407 operations
-  r.square_repeated(10)
-  r *= x1111
+  r *= t9
   r.square_repeated(7)
-  r *= x11101
-  r.square_repeated(6)
-
-  # 407 + 20 = 427 operations
-  r *= x11101
-  r.square_repeated(9)
-  r *= x11111111
-  r.square_repeated(8)
-  r *= x100101
-
-  # 427 + 27 = 454 operations
-  r.square_repeated(6)
-  r *= x101101
-  r.square_repeated(10)
-  r *= x100011
-  r.square_repeated(9)
-
-  # 454 + 20 = 474 operations
-  r *= x1001
-  r.square_repeated(8)
-  r *= x1101
-  r.square_repeated(9)
-  r *= x100111
-
-  # 474 + 25 = 499 operations
-  r.square_repeated(8)
-  r *= x100011
-  r.square_repeated(6)
-  r *= x101101
-  r.square_repeated(9)
-
-  # 499 + 16 = 515 operations
-  r *= x100101
-  r.square_repeated(4)
-  r *= x1111
-  r.square_repeated(9)
-  r *= x1111111
-
-  # 515 + 25 = 540 operations
-  r.square_repeated(6)
-  r *= x11001
-  r.square_repeated(8)
-  r *= x111
-  r.square_repeated(9)
-
-  # 540 + 15 = 555 operations
-  r *= x111011
-  r.square_repeated(5)
-  r *= x10011
-  r.square_repeated(7)
-  r *= x100111
-
-  # 555 + 22 = 577 operations
-  r.square_repeated(5)
-  r *= x10111
-  r.square_repeated(9)
-  r *= x111001
-  r.square_repeated(6)
-
-  # 577 + 14 = 591 operations
-  r *= x111101
-  r.square_repeated(9)
-  r *= x11111111
-  r.square_repeated(2)
-  r *= x11
-
-  # 591 + 21 = 612 operations
-  r.square_repeated(7)
-  r *= x10111
-  r.square_repeated(6)
-  r *= x10011
-  r.square_repeated(6)
-
-  # 612 + 18 = 630 operations
-  r *= x101
-  r.square_repeated(9)
-  r *= x10001
-  r.square_repeated(6)
-  r *= x11011
-
-  # 630 + 27 = 657 operations
-  r.square_repeated(10)
-  r *= x100101
-  r.square_repeated(7)
-  r *= x110011
-  r.square_repeated(8)
-
-  # 657 + 13 = 670 operations
-  r *= x111101
-  r.square_repeated(7)
-  r *= x100011
-  r.square_repeated(3)
-  r *= x111
-
-  # 670 + 26 = 696 operations
-  r.square_repeated(10)
-  r *= x1011
-  r.square_repeated(11)
-  r *= x110011
-  r.square_repeated(3)
-
-  # 696 + 17 = 713 operations
-  r *= x111
-  r.square_repeated(9)
-  r *= x101011
-  r.square_repeated(5)
-  r *= x10111
-
-  # 713 + 21 = 734 operations
-  r.square_repeated(7)
-  r *= x101011
-  r.square_repeated(2)
-  r *= x11
-  r.square_repeated(10)
-
-  # 734 + 19 = 753 operations
-  r *= x101001
-  r.square_repeated(10)
-  r *= x110111
-  r.square_repeated(6)
-  r *= x111001
-
-  # 753 + 23 = 776 operations
-  r.square_repeated(6)
-  r *= x101001
-  r.square_repeated(9)
-  r *= x100111
-  r.square_repeated(6)
-
-  # 776 + 12 = 788 operations
-  r *= x110011
-  r.square_repeated(7)
-  r *= x100001
-  r.square_repeated(2)
-  r *= x11
-
-  # 788 + 39 = 827 operations
+  r *= t14
   r.square_repeated(21)
-  r *= a
-  r.square_repeated(11)
-  r *= x101111
-  r.square_repeated(5)
-
-  # 827 + 55 = 882 operations
-  r *= x1001
+  r *= t18
+  r.square_repeated(6)
+  r *= t19
+  r.square_repeated(6)
+  r *= t8
+  r.square_repeated(9)
+  r *= t15
+  r.square_repeated(4)
+  r *= t11
+  r.square_repeated(10)
+  r *= t11
+  r.square_repeated(3)
+  r *= t18
+  r.square_repeated(9)
+  r *= t6
+  r.square_repeated(3)
+  r *= t9
+  r.square_repeated(13)
+  r *= t23
   r.square_repeated(7)
-  r *= x11101
-  r.square_repeated(45)
-  r *= x10001
-
-  # 882 + 1 = 883 operations
+  r *= t19
+  r.square_repeated(4)
+  r *= t13
+  r.square_repeated(4)
+  r *= a
+  r.square_repeated(12)
+  r *= t14
+  r.square_repeated(10)
+  r *= t6
+  r.square_repeated(8)
+  r *= t20
+  r.square_repeated(6)
+  r *= t19
+  r.square_repeated(10)
+  r *= t2
+  r.square_repeated(9)
+  r *= t18
+  r.square_repeated(6)
+  r *= t8
+  r.square_repeated(9)
+  r *= t5
+  r.square_repeated(7)
+  r *= t8
+  r.square_repeated(7)
+  r *= t17
+  r.square_repeated(8)
+  r *= t11
+  r.square_repeated(6)
+  r *= t19
+  r.square_repeated(3)
+  r *= t15
+  r.square_repeated(9)
+  r *= t22
+  r.square_repeated(11)
+  r *= t22
+  r.square_repeated(5)
+  r *= t15
+  r.square_repeated(5)
+  r *= t8
+  r.square_repeated(15)
+  r *= t15
+  r.square_repeated(9)
+  r *= t13
+  r.square_repeated(2)
+  r *= t23
+  r.square_repeated(5)
+  r *= t19
+  r.square_repeated(12)
+  r *= t22
+  r.square_repeated(6)
+  r *= t19
+  r.square_repeated(3)
+  r *= t11
+  r.square_repeated(4)
+  r *= t6
+  r.square_repeated(12)
+  r *= t8
+  r.square_repeated(5)
+  r *= t16
+  r.square_repeated(4)
+  r *= t10
+  r.square_repeated(8)
+  r *= t8
+  r.square_repeated(5)
+  r *= a
+  r.square_repeated(6)
+  r *= t20
+  r.square_repeated(14)
+  r *= t17
+  r.square_repeated(4)
+  r *= t17
+  r.square_repeated(6)
+  r *= t8
+  r.square_repeated(4)
+  r *= t11
+  r.square_repeated(7)
+  r *= t2
+  r.square_repeated(11)
+  r *= t17
+  r.square_repeated(10)
+  r *= t14
+  r.square_repeated(2)
+  r *= t13
+  r.square_repeated(4)
+  r *= t15
+  r.square_repeated(9)
+  r *= t8
+  r.square_repeated(9)
+  r *= t15
+  r.square_repeated(7)
+  r *= t18
+  r.square_repeated(9)
+  r *= t22
+  r.square_repeated(5)
+  r *= t23
+  r.square_repeated(13)
+  r *= t18
+  r.square_repeated(4)
+  r *= t2
+  r.square_repeated(4)
+  r *= t22
+  r.square_repeated(11)
+  r *= t11
+  r.square_repeated(6)
+  r *= t23
+  r.square_repeated(11)
+  r *= t16
+  r.square_repeated(7)
+  r *= t19
+  r.square_repeated(10)
+  r *= t5
+  r.square_repeated(6)
+  r *= a
+  r.square_repeated(8)
+  r *= t19
+  r.square_repeated(11)
+  r *= t20
+  r.square_repeated(8)
+  r *= t16
+  r.square_repeated(8)
+  r *= t16
+  r.square_repeated(6)
+  r *= t16
+  r.square_repeated(9)
+  r *= t6
+  r.square_repeated(7)
+  r *= t17
+  r.square_repeated(8)
+  r *= t18
+  r.square_repeated(2)
+  r *= t14
+  r.square_repeated(8)
+  r *= t9
+  r.square_repeated(7)
+  r *= t14
+  r.square_repeated(5)
+  r *= t15
+  r.square_repeated(27)
+  r *= t10
+  r.square_repeated(7)
+  r *= t9
+  r.square_repeated(10)
+  r *= t13
+  r.square_repeated(41)
+  r *= a
+  r.square_repeated(4)
+  r *= a
   r.square()
