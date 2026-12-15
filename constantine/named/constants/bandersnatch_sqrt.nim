@@ -31,95 +31,75 @@ func precompute_tonelli_shanks_addchain*(
   ## Does a^Bandersnatch_TonelliShanks_exponent
   ## via an addition-chain
 
-  # Addition chain for (p - 1 - 2^32) / 2^33 (same prime as BLS12-381 Fr): 255 operations (220 squarings, 35 multiplications)
-  # Source: https://github.com/verifyhash/bls12-381-addition-chains (doi:10.5281/zenodo.25039706)
+  # Addition chain for (p - 1 - 2^32) / 2^33 (same prime as BLS12-381 Fr): 250 operations (218 squarings, 32 multiplications)
+  # Source: https://github.com/verifyhash/addition-chains (v1.0.0, doi:10.5281/zenodo.25173360, MIT)
   var
-    t1  {.noInit.}: Fp[Bandersnatch]
-    t2  {.noInit.}: Fp[Bandersnatch]
-    t3  {.noInit.}: Fp[Bandersnatch]
-    t4  {.noInit.}: Fp[Bandersnatch]
-    t5  {.noInit.}: Fp[Bandersnatch]
-    t6  {.noInit.}: Fp[Bandersnatch]
-    t7  {.noInit.}: Fp[Bandersnatch]
-    t8  {.noInit.}: Fp[Bandersnatch]
-    t9  {.noInit.}: Fp[Bandersnatch]
-    t10 {.noInit.}: Fp[Bandersnatch]
-    t11 {.noInit.}: Fp[Bandersnatch]
-    t12 {.noInit.}: Fp[Bandersnatch]
+    t1 {.noInit.}: Fp[Bandersnatch]
+    t2 {.noInit.}: Fp[Bandersnatch]
+    t3 {.noInit.}: Fp[Bandersnatch]
+    t4 {.noInit.}: Fp[Bandersnatch]
+    t5 {.noInit.}: Fp[Bandersnatch]
 
-  t1.square(a)
-  t1 *= a
-  t2.square(t1)
+  t1.square_repeated(a, 2)
+  t2.square_repeated(t1, 2)
   t2 *= t1
-  t3.square(t2)
-  t4.square_repeated(t3, 3)
-  t4 *= t2
-  t5.square(t4)
-  t6.prod(a, t5)
-  t7.prod(t1, t5)
-  t8.square(t7)
-  t8 *= t6
-  t9.square_repeated(t8, 7)
-  t9 *= t6
-  t10.square(t9)
-  t11.prod(t2, t5)
-  t12.prod(t10, t4)
-  # Precomputation: 16 squarings, 9 multiplications (25 operations)
-
-  let a = a # Allow aliasing between r and a
-
-  r.square_repeated(t10, 7)
-  r *= t8
-  r.square_repeated(9)
-  r *= t4
-  r.square_repeated(4)
-  r *= t1
-  r.square_repeated(9)
-  r *= t8
-  r.square_repeated(11)
-  r *= t8
-  r.square_repeated(2)
-  r *= t7
-  r.square_repeated(6)
-  r *= a
-  r.square_repeated(9)
-  r *= t6
-  r.square_repeated(9)
-  r *= t11
-  r.square_repeated(8)
-  r *= a
-  r.square_repeated(16)
-  r *= t6
-  r.square_repeated(8)
-  r *= t11
-  r.square_repeated(15)
-  r *= t1
-  r.square()
-  r *= t4
-  r.square_repeated(5)
-  r *= t7
-  r.square_repeated(11)
-  r *= t9
-  r.square()
-  r *= t1
-  r.square_repeated(17)
-  r *= t6
-  r.square()
-  r *= t4
-  r.square_repeated(5)
-  r *= a
-  r.square_repeated(12)
-  r *= t9
-  r.square_repeated(5)
-  r *= t12
-  r.square()
-  r *= t6
-  r.square_repeated(14)
-  r *= t12
-  r.square_repeated(5)
-  r *= t1
-  r.square_repeated(13)
-  r *= t12
+  t2.square()
+  t2 *= a
+  t1 *= t2
+  t2.square()
+  t3.prod(a, t2)
+  t2 *= t1
+  t3 *= t2
+  t1 *= t3
+  t3.square_repeated(8)
+  t3 *= a
+  t3.square_repeated(32)
+  t3 *= a
+  t4.square_repeated(t3, 2)
+  t4 *= t3
+  t4.square_repeated(2)
+  t4 *= t3
+  t5.square_repeated(t4, 2)
+  t4 *= t5
+  t4.square_repeated(9)
+  t4 *= t3
+  t4.square_repeated(32)
+  t3 *= t4
+  t3.square_repeated(8)
+  t3 *= t1
+  t3.square_repeated(8)
+  t3 *= t1
+  t3.square_repeated(8)
+  t3 *= t1
+  t3.square_repeated(8)
+  t3 *= t1
+  t4.square_repeated(t3, 2)
+  t4 *= t3
+  t4.square_repeated(2)
+  t4 *= t3
+  t5.square_repeated(t4, 2)
+  t4 *= t5
+  t4.square_repeated(9)
+  t3 *= t4
+  t4.square_repeated(t3, 2)
+  t4 *= t3
+  t4.square_repeated(2)
+  t4 *= t3
+  t5.square_repeated(t4, 2)
+  t4 *= t5
+  t4.square_repeated(9)
+  t4 *= t3
+  t4.square_repeated(32)
+  t4 *= t3
+  t3 *= t4
+  t3.square_repeated(7)
+  t2 *= t3
+  t2.square_repeated(8)
+  t2 *= t1
+  t2.square_repeated(8)
+  t2 *= t1
+  t2.square_repeated(8)
+  r.prod(t1, t2)
 
 # ############################################################
 #

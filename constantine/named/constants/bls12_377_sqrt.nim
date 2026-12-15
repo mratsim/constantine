@@ -32,117 +32,77 @@ func precompute_tonelli_shanks_addchain*(
   ## Does a^BLS12_377_TonelliShanks_exponent
   ## via an addition-chain
 
-  # Addition chain for (p - 1 - 2^46) / 2^47: 377 operations (328 squarings, 49 multiplications)
-  # Source: https://github.com/verifyhash/bls12-377-addition-chains (doi:10.5281/zenodo.25050178)
+  # Addition chain for (p - 1 - 2^46) / 2^47: 359 operations (327 squarings, 32 multiplications)
+  # Source: https://github.com/verifyhash/addition-chains (v1.0.0, doi:10.5281/zenodo.25173360, MIT)
   var
-    t1  {.noInit.}: Fp[BLS12_377]
-    t2  {.noInit.}: Fp[BLS12_377]
-    t3  {.noInit.}: Fp[BLS12_377]
-    t4  {.noInit.}: Fp[BLS12_377]
-    t5  {.noInit.}: Fp[BLS12_377]
-    t6  {.noInit.}: Fp[BLS12_377]
-    t7  {.noInit.}: Fp[BLS12_377]
-    t8  {.noInit.}: Fp[BLS12_377]
-    t9  {.noInit.}: Fp[BLS12_377]
-    t10 {.noInit.}: Fp[BLS12_377]
-    t11 {.noInit.}: Fp[BLS12_377]
-    t12 {.noInit.}: Fp[BLS12_377]
-    t13 {.noInit.}: Fp[BLS12_377]
-    t14 {.noInit.}: Fp[BLS12_377]
+    t1 {.noInit.}: Fp[BLS12_377]
+    t2 {.noInit.}: Fp[BLS12_377]
+    t3 {.noInit.}: Fp[BLS12_377]
+    t4 {.noInit.}: Fp[BLS12_377]
+    t5 {.noInit.}: Fp[BLS12_377]
 
-  t1.square(a)
-  t2.square_repeated(t1, 2)
-  t2 *= t1
-  t3.prod(a, t2)
-  t4.prod(t3, a)
-  t5.prod(t4, t3)
-  t6.prod(t4, t5)
-  t7.square(t6)
-  t8.prod(t7, t5)
-  t9.square(t8)
-  t9 *= t5
-  t10.square_repeated(t9, 2)
-  t10 *= t5
-  t11.prod(t10, t2)
-  t12.prod(t7, t10)
-  t13.prod(t12, t2)
-  t14.square(t11)
-  t14 *= t11
-  # Precomputation: 8 squarings, 12 multiplications (20 operations)
-
-  let a = a # Allow aliasing between r and a
-
-  r.square_repeated(t10, 6)
-  r *= t8
-  r.square_repeated(8)
-  r *= t6
-  r.square_repeated(9)
-  r *= t5
-  r.square_repeated(5)
-  r *= t5
-  r.square_repeated(7)
-  r *= t9
-  r.square_repeated(14)
-  r *= t13
-  r.square_repeated(9)
-  r *= t5
-  r.square_repeated(5)
-  r *= t10
-  r.square_repeated(10)
-  r *= t5
-  r.square_repeated(17)
-  r *= t11
-  r.square_repeated(16)
-  r *= t14
-  r.square_repeated(5)
-  r *= t10
-  r.square_repeated(11)
-  r *= t9
-  r.square_repeated(5)
-  r *= a
-  r.square_repeated(9)
-  r *= t13
-  r.square_repeated(4)
-  r *= t6
-  r.square_repeated(3)
-  r *= t10
-  r.square_repeated(9)
-  r *= a
-  r.square_repeated(4)
-  r *= t3
-  r.square_repeated(8)
-  r *= t12
-  r.square_repeated(6)
-  r *= t3
-  r.square_repeated(5)
-  r *= t14
-  r.square_repeated(13)
-  r *= t12
-  r.square_repeated(4)
-  r *= t12
-  r.square_repeated(4)
-  r *= t10
-  r.square_repeated(11)
-  r *= t14
-  r.square_repeated(7)
-  r *= t8
-  r.square_repeated(11)
-  r *= t3
-  r.square_repeated(3)
-  r *= t9
-  r.square_repeated(19)
-  r *= t5
-  r.square_repeated(6)
-  r *= a
-  r.square_repeated(9)
-  r *= t13
-  r.square_repeated(8)
-  r *= t12
-  r.square_repeated(5)
-  r *= t6
-  r.square_repeated(29)
-  r *= a
-  r.square_repeated(15)
-  r *= t10
-  r.square()
-  r *= t10
+  t1.square_repeated(a, 2)
+  t1 *= a
+  t1.square()
+  t1 *= a
+  t2.square_repeated(t1, 7)
+  t1 *= t2
+  t1.square_repeated(4)
+  t2.square(t1)
+  t2 *= a
+  t1 *= t2
+  t3.square(t2)
+  t2 *= t3
+  t3.square_repeated(t2, 2)
+  t3 *= t2
+  t3.square()
+  t3 *= t2
+  t4.square_repeated(t3, 7)
+  t3 *= t4
+  t3.square_repeated(5)
+  t2 *= t3
+  t3.square_repeated(t2, 2)
+  t3 *= t2
+  t3.square()
+  t3 *= t2
+  t4.square_repeated(t3, 7)
+  t3 *= t4
+  t3.square_repeated(5)
+  t3 *= t2
+  t4.square(t3)
+  t3 *= t4
+  t4.square_repeated(t3, 7)
+  t4 *= t3
+  t5.square_repeated(t4, 5)
+  t4 *= t5
+  t4.square_repeated(4)
+  t4 *= t3
+  t4.square()
+  t4 *= t3
+  t4.square_repeated(45)
+  t3 *= t4
+  t3.square()
+  t4.square_repeated(t3, 7)
+  t4 *= t3
+  t5.square_repeated(t4, 5)
+  t4 *= t5
+  t4.square_repeated(4)
+  t4 *= t3
+  t4.square()
+  t4 *= t3
+  t4.square_repeated(46)
+  t3 *= t4
+  t4.square_repeated(t3, 7)
+  t4 *= t3
+  t5.square_repeated(t4, 5)
+  t4 *= t5
+  t4.square_repeated(4)
+  t4 *= t3
+  t4.square()
+  t4 *= t3
+  t4.square_repeated(46)
+  t3 *= t4
+  t3.square_repeated(46)
+  t2 *= t3
+  t2.square_repeated(45)
+  r.prod(t1, t2)

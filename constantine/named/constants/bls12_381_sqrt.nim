@@ -17,147 +17,99 @@ import
 # ############################################################
 
 func invsqrt_addchain*(r: var Fp[BLS12_381], a: Fp[BLS12_381]) {.addchain.} =
-  # Addition chain for (p - 3) / 4: 437 operations (375 squarings, 62 multiplications)
-  # Source: https://github.com/verifyhash/bls12-381-addition-chains (doi:10.5281/zenodo.25039706)
+  # Addition chain for (p - 3) / 4: 415 operations (368 squarings, 47 multiplications)
+  # Source: https://github.com/verifyhash/addition-chains (v1.0.0, doi:10.5281/zenodo.25173360, MIT)
   var
-    t1  {.noInit.}: Fp[BLS12_381]
-    t2  {.noInit.}: Fp[BLS12_381]
-    t3  {.noInit.}: Fp[BLS12_381]
-    t4  {.noInit.}: Fp[BLS12_381]
-    t5  {.noInit.}: Fp[BLS12_381]
-    t6  {.noInit.}: Fp[BLS12_381]
-    t7  {.noInit.}: Fp[BLS12_381]
-    t8  {.noInit.}: Fp[BLS12_381]
-    t14 {.noInit.}: Fp[BLS12_381]
-    t9  {.noInit.}: Fp[BLS12_381]
-    t10 {.noInit.}: Fp[BLS12_381]
-    t11 {.noInit.}: Fp[BLS12_381]
-    t12 {.noInit.}: Fp[BLS12_381]
-    t13 {.noInit.}: Fp[BLS12_381]
-    t15 {.noInit.}: Fp[BLS12_381]
-    t16 {.noInit.}: Fp[BLS12_381]
-    t17 {.noInit.}: Fp[BLS12_381]
-    t18 {.noInit.}: Fp[BLS12_381]
+    t1 {.noInit.}: Fp[BLS12_381]
+    t2 {.noInit.}: Fp[BLS12_381]
+    t3 {.noInit.}: Fp[BLS12_381]
+    t4 {.noInit.}: Fp[BLS12_381]
+    t5 {.noInit.}: Fp[BLS12_381]
+    t6 {.noInit.}: Fp[BLS12_381]
 
-  t1.square(a)
+  t1.square_repeated(a, 2)
+  t2.square(t1)
+  t2 *= a
+  t1 *= t2
+  t3.square_repeated(t1, 2)
+  t3 *= t2
+  t2 *= t3
+  t2.square_repeated(2)
+  t3 *= t2
+  t2.square_repeated(16)
+  t2 *= t3
+  t2.square_repeated(10)
+  t2 *= t3
+  t2.square_repeated(10)
+  t2 *= t3
+  t2.square_repeated(5)
+  t1 *= t2
+  t1.square_repeated(10)
+  t3 *= t1
+  t3.square()
+  t1.square(t3)
   t1 *= a
   t2.square(t1)
-  t3.prod(a, t2)
-  t4.square(t3)
-  t5.prod(t3, t4)
+  t2 *= a
+  t4.square_repeated(t2, 10)
+  t5.square_repeated(t4, 2)
+  t4 *= t5
+  t5 *= t4
+  t5.square()
+  t4 *= t5
+  t5 *= t4
+  t2 *= t5
+  t4 *= t2
+  t2 *= t4
+  t2.square_repeated(47)
+  t4 *= t2
+  t2.square_repeated(t4, 2)
+  t2 *= t4
+  t5.square_repeated(t2, 3)
   t6.square(t5)
-  t7.prod(a, t6)
-  t8.prod(t6, t7)
-  t14.square(t8)
-  t9.prod(t14, t8)
-  t10.prod(t2, t9)
-  t11.square(t10)
-  t11 *= t10
-  t12.square(t11)
-  t13.square(t12)
-  t13 *= t5
-  t15.prod(t13, t14)
-  t16.prod(t6, t11)
-  t17.prod(t1, t14)
-  t18.prod(t12, t10)
-  # Precomputation: 8 squarings, 13 multiplications (21 operations)
-
-  r.square_repeated(t15, 5)
-  r *= t17
-  r.square_repeated(6)
-  r *= t10
-  r.square_repeated(5)
-  r *= t8
-  r.square_repeated(14)
-  r *= t18
-  r.square_repeated(6)
-  r *= t16
-  r.square_repeated(9)
-  r *= t13
-  r.square_repeated(7)
-  r *= t13
-  r.square_repeated(4)
-  r *= t5
-  r.square_repeated(9)
-  r *= t9
-  r.square_repeated(6)
-  r *= t18
-  r.square_repeated(9)
-  r *= t13
-  r.square_repeated(3)
-  r *= t13
-  r.square_repeated(16)
-  r *= t13
-  r.square_repeated(4)
-  r *= t13
-  r.square_repeated(3)
-  r *= t13
-  r.square_repeated(8)
-  r *= t17
-  r.square_repeated(10)
-  r *= t18
-  r.square_repeated(7)
-  r *= t8
-  r.square_repeated(5)
-  r *= t10
-  r.square_repeated(7)
-  r *= t8
-  r.square_repeated(6)
-  r *= t11
-  r.square_repeated(8)
-  r *= t3
-  r.square_repeated(6)
-  r *= t13
-  r.square_repeated(10)
-  r *= t15
-  r.square_repeated(4)
-  r *= t11
-  r.square_repeated(11)
-  r *= t16
-  r.square_repeated(9)
-  r *= t10
-  r.square_repeated(5)
-  r *= t10
-  r.square_repeated(10)
-  r *= t10
-  r.square_repeated(6)
-  r *= t17
-  r.square_repeated(11)
-  r *= t11
-  r.square_repeated(11)
-  r *= t11
-  r.square_repeated(8)
-  r *= t11
-  r.square_repeated(6)
-  r *= t5
-  r.square_repeated(9)
-  r *= t9
-  r.square_repeated(8)
-  r *= t9
-  r.square_repeated(6)
-  r *= t7
-  r.square_repeated(8)
-  r *= t5
-  r.square_repeated(10)
-  r *= t9
-  r.square_repeated(3)
-  r *= t3
-  r.square_repeated(8)
-  r *= t9
-  r.square_repeated(4)
-  r *= t3
-  r.square_repeated(10)
-  r *= t9
-  r.square_repeated(9)
-  r *= t9
-  r.square_repeated(8)
-  r *= t9
-  r.square_repeated(8)
-  r *= t9
-  r.square_repeated(8)
-  r *= t9
-  r.square_repeated(5)
-  r *= t5
-  r.square_repeated(8)
-  r *= t8
-  r.square()
+  t2 *= t6
+  t6.square(t2)
+  t5 *= t6
+  t2 *= t6
+  t5.square_repeated(8)
+  t4 *= t5
+  t4.square_repeated(40)
+  t4 *= t2
+  t4.square_repeated(8)
+  t2 *= t4
+  t4.square_repeated(t2, 10)
+  t5.square_repeated(t4, 2)
+  t4 *= t5
+  t5 *= t4
+  t5.square()
+  t4 *= t5
+  t5 *= t4
+  t2 *= t5
+  t4 *= t2
+  t2 *= t4
+  t2.square_repeated(47)
+  t4 *= t2
+  t2.square_repeated(t4, 2)
+  t2 *= t4
+  t2.square_repeated(2)
+  t2 *= t4
+  t5.square_repeated(t2, 2)
+  t2 *= t5
+  t2.square_repeated(9)
+  t2 *= t4
+  t2.square_repeated(32)
+  t4 *= t2
+  t4.square_repeated(15)
+  t1 *= t4
+  t2.square_repeated(t1, 2)
+  t2 *= t1
+  t2.square_repeated(2)
+  t2 *= t1
+  t4.square_repeated(t2, 2)
+  t2 *= t4
+  t2.square_repeated(9)
+  t2 *= t1
+  t2.square_repeated(32)
+  t1 *= t2
+  t1.square_repeated(15)
+  r.prod(t3, t1)
