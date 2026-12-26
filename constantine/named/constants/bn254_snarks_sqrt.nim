@@ -17,142 +17,102 @@ import
 # ############################################################
 
 func invsqrt_addchain*(r: var Fp[BN254_Snarks], a: Fp[BN254_Snarks]) {.addchain.} =
+  # Addition chain for (p - 3) / 4: 291 operations (250 squarings, 41 multiplications)
+  # Source: https://github.com/verifyhash/bn254-addition-chains (doi:10.5281/zenodo.25039920)
   var
-    x10       {.noInit.}: Fp[BN254_Snarks]
-    x11       {.noInit.}: Fp[BN254_Snarks]
-    x101      {.noInit.}: Fp[BN254_Snarks]
-    x110      {.noInit.}: Fp[BN254_Snarks]
-    x1000     {.noInit.}: Fp[BN254_Snarks]
-    x1101     {.noInit.}: Fp[BN254_Snarks]
-    x10010    {.noInit.}: Fp[BN254_Snarks]
-    x10011    {.noInit.}: Fp[BN254_Snarks]
-    x10100    {.noInit.}: Fp[BN254_Snarks]
-    x10111    {.noInit.}: Fp[BN254_Snarks]
-    x11100    {.noInit.}: Fp[BN254_Snarks]
-    x100000   {.noInit.}: Fp[BN254_Snarks]
-    x100011   {.noInit.}: Fp[BN254_Snarks]
-    x101011   {.noInit.}: Fp[BN254_Snarks]
-    x101111   {.noInit.}: Fp[BN254_Snarks]
-    x1000001  {.noInit.}: Fp[BN254_Snarks]
-    x1010011  {.noInit.}: Fp[BN254_Snarks]
-    x1011011  {.noInit.}: Fp[BN254_Snarks]
-    x1100001  {.noInit.}: Fp[BN254_Snarks]
-    x1110101  {.noInit.}: Fp[BN254_Snarks]
-    x10010001 {.noInit.}: Fp[BN254_Snarks]
-    x10010101 {.noInit.}: Fp[BN254_Snarks]
-    x10110101 {.noInit.}: Fp[BN254_Snarks]
-    x10111011 {.noInit.}: Fp[BN254_Snarks]
-    x11000001 {.noInit.}: Fp[BN254_Snarks]
-    x11000011 {.noInit.}: Fp[BN254_Snarks]
-    x11010011 {.noInit.}: Fp[BN254_Snarks]
-    x11100001 {.noInit.}: Fp[BN254_Snarks]
-    x11100011 {.noInit.}: Fp[BN254_Snarks]
-    x11100111 {.noInit.}: Fp[BN254_Snarks]
+    t1  {.noInit.}: Fp[BN254_Snarks]
+    t2  {.noInit.}: Fp[BN254_Snarks]
+    t3  {.noInit.}: Fp[BN254_Snarks]
+    t4  {.noInit.}: Fp[BN254_Snarks]
+    t5  {.noInit.}: Fp[BN254_Snarks]
+    t6  {.noInit.}: Fp[BN254_Snarks]
+    t7  {.noInit.}: Fp[BN254_Snarks]
+    t8  {.noInit.}: Fp[BN254_Snarks]
+    t9  {.noInit.}: Fp[BN254_Snarks]
+    t10 {.noInit.}: Fp[BN254_Snarks]
+    t11 {.noInit.}: Fp[BN254_Snarks]
+    t12 {.noInit.}: Fp[BN254_Snarks]
+    t13 {.noInit.}: Fp[BN254_Snarks]
 
-  x10       .square(a)
-  x11       .prod(x10, a)
-  x101      .prod(x10, x11)
-  x110      .prod(x101, a)
-  x1000     .prod(x10, x110)
-  x1101     .prod(x101, x1000)
-  x10010    .prod(x101, x1101)
-  x10011    .prod(x10010, a)
-  x10100    .prod(x10011, a)
-  x10111    .prod(x11, x10100)
-  x11100    .prod(x101, x10111)
-  x100000   .prod(x1101, x10011)
-  x100011   .prod(x11, x100000)
-  x101011   .prod(x1000, x100011)
-  x101111   .prod(x10011, x11100)
-  x1000001  .prod(x10010, x101111)
-  x1010011  .prod(x10010, x1000001)
-  x1011011  .prod(x1000, x1010011)
-  x1100001  .prod(x110, x1011011)
-  x1110101  .prod(x10100, x1100001)
-  x10010001 .prod(x11100, x1110101)
-  x10010101 .prod(x100000, x1110101)
-  x10110101 .prod(x100000, x10010101)
-  x10111011 .prod(x110, x10110101)
-  x11000001 .prod(x110, x10111011)
-  x11000011 .prod(x10, x11000001)
-  x11010011 .prod(x10010, x11000001)
-  x11100001 .prod(x100000, x11000001)
-  x11100011 .prod(x10, x11100001)
-  x11100111 .prod(x110, x11100001) # 30 operations
+  t1.square(a)
+  t2.square(t1)
+  t3.prod(a, t1)
+  t4.prod(t3, t2)
+  t5.prod(t1, t4)
+  t6.square(t5)
+  t7.square(t6)
+  t8.prod(t7, t5)
+  t9.square_repeated(t8, 6)
+  t9 *= a
+  t10.prod(t7, t9)
+  t11.prod(t10, t2)
+  t12.prod(t2, t11)
+  t13.prod(t7, t11)
+  # Precomputation: 10 squarings, 9 multiplications (19 operations)
 
-  # 30 + 27 = 57 operations
-  r.square(x11000001)
-  r.square_repeated(7)
-  r *= x10010001
-  r.square_repeated(10)
-  r *= x11100111
-  r.square_repeated(7)
+  let a = a # Allow aliasing between r and a
 
-  # 57 + 19 = 76 operations
-  r *= x10111
-  r.square_repeated(9)
-  r *= x10011
-  r.square_repeated(7)
-  r *= x1101
-
-  # 76 + 33 = 109 operations
-  r.square_repeated(14)
-  r *= x1010011
-  r.square_repeated(9)
-  r *= x11100001
-  r.square_repeated(8)
-
-  # 109 + 18 = 127 operations
-  r *= x1000001
-  r.square_repeated(10)
-  r *= x1011011
+  r.square_repeated(t10, 4)
+  r *= t9
   r.square_repeated(5)
-  r *= x1101
-
-  # 127 + 34 = 161 operations
-  r.square_repeated(8)
-  r *= x11
-  r.square_repeated(12)
-  r *= x101011
-  r.square_repeated(12)
-
-  # 161 + 25 = 186 operations
-  r *= x10111011
-  r.square_repeated(8)
-  r *= x101111
-  r.square_repeated(14)
-  r *= x10110101
-
-  # 186 + 28 = 214
-  r.square_repeated(9)
-  r *= x10010001
+  r *= t4
   r.square_repeated(5)
-  r *= x1101
-  r.square_repeated(12)
-
-  # 214 + 22 = 236
-  r *= x11100011
-  r.square_repeated(8)
-  r *= x10010101
-  r.square_repeated(11)
-  r *= x11010011
-
-  # 236 + 32 = 268
-  r.square_repeated(7)
-  r *= x1100001
-  r.square_repeated(11)
-  r *= x100011
-  r.square_repeated(12)
-
-  # 268 + 20 = 288
-  r *= x1011011
+  r *= t4
+  r.square_repeated(13)
+  r *= t5
+  r.square()
+  r *= t12
   r.square_repeated(9)
-  r *= x11000011
-  r.square_repeated(8)
-  r *= x11100111
-
-  # 288 + 13 = 301
-  r.square_repeated(7)
-  r *= x1110101
-  r.square_repeated(4)
+  r *= t13
+  r.square_repeated(11)
+  r *= t5
+  r.square_repeated(10)
   r *= a
+  r.square()
+  r *= t11
+  r.square_repeated(9)
+  r *= t9
+  r.square_repeated(15)
+  r *= t12
+  r.square_repeated(8)
+  r *= t3
+  r.square_repeated(10)
+  r *= t5
+  r.square_repeated(2)
+  r *= t4
+  r.square_repeated(7)
+  r *= t3
+  r.square_repeated(10)
+  r *= t10
+  r.square_repeated(3)
+  r *= t4
+  r.square_repeated(13)
+  r *= t8
+  r.square_repeated(6)
+  r *= t11
+  r.square_repeated(9)
+  r *= t8
+  r.square_repeated(12)
+  r *= t8
+  r.square_repeated(4)
+  r *= t11
+  r.square_repeated(6)
+  r *= t5
+  r.square_repeated(8)
+  r *= t11
+  r.square_repeated(6)
+  r *= t8
+  r.square_repeated(8)
+  r *= t9
+  r.square_repeated(5)
+  r *= t3
+  r.square_repeated(17)
+  r *= t11
+  r.square_repeated(10)
+  r *= t13
+  r.square_repeated(3)
+  r *= t10
+  r.square_repeated(6)
+  r *= a
+  r.square_repeated(4)
+  r *= t9
