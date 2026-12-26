@@ -147,22 +147,26 @@ TestVectorsDir.testGenPar(verify_blob_kzg_proof_batch, "kzg-mainnet", testVector
     else:
       nil
 
-  let status = verify_blob_kzg_proof_batch_parallel(
-                 tp,
-                 ctx,
-                 blobs.asUnchecked(),
-                 commitments.asUnchecked(),
-                 proofs.asUnchecked(),
-                 blobs.len,
-                 randomBlinding)
-  stdout.write "[" & $status & "]\n"
+  # All-zero bytes select the Fiat-Shamir fallback for the blinding factor
+  let noRandomness = default(array[BYTES_PER_FIELD_ELEMENT, byte])
 
-  if status == cttEthKzg_Success:
-    doAssert testVector["output"].content == "true"
-  elif status == cttEthKzg_VerificationFailure:
-    doAssert testVector["output"].content == "false"
-  else:
-    doAssert testVector["output"].content == "null"
+  for secureRandomBytes in [randomBlinding, noRandomness]:
+    let status = verify_blob_kzg_proof_batch_parallel(
+                   tp,
+                   ctx,
+                   blobs.asUnchecked(),
+                   commitments.asUnchecked(),
+                   proofs.asUnchecked(),
+                   blobs.len,
+                   secureRandomBytes)
+    stdout.write "[" & $status & "]\n"
+
+    if status == cttEthKzg_Success:
+      doAssert testVector["output"].content == "true"
+    elif status == cttEthKzg_VerificationFailure:
+      doAssert testVector["output"].content == "false"
+    else:
+      doAssert testVector["output"].content == "null"
 
 block:
   suite "Ethereum Deneb Hardfork / EIP-4844 / Proto-Danksharding / KZG Polynomial Commitments (Parallel)":

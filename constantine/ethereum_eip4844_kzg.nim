@@ -161,6 +161,40 @@ func getBatchBlindingFactor(
       return not dst.isZero().bool
   return false
 
+func batchBlindingFactorFiatShamir(
+       dst: var Fr[BLS12_381],
+       commitments_bytes: ptr UncheckedArray[array[BYTES_PER_COMMITMENT, byte]],
+       opening_challenges: ptr UncheckedArray[Fr[BLS12_381]],
+       evals_at_challenges: ptr UncheckedArray[Fr[BLS12_381].getBigInt()],
+       proof_bytes: ptr UncheckedArray[array[BYTES_PER_PROOF, byte]],
+       n: int) =
+  ## Derive the batch blinding factor through the Fiat-Shamir heuristic.
+  ## This is the fallback when no secure random bytes are supplied.
+  ##
+  ## The transcript is the one of verify_kzg_proof_batch:
+  ## https://github.com/ethereum/consensus-specs/blob/v1.6.1/specs/deneb/polynomial-commitments.md#verify_kzg_proof_batch
+  ## It binds every commitment, opening challenge, evaluation and proof,
+  ## so the blinding factor depends on the proofs it combines.
+  var transcript {.noInit.}: sha256
+  transcript.init()
+
+  transcript.update(RANDOM_CHALLENGE_KZG_BATCH_DOMAIN)
+  transcript.update(FIELD_ELEMENTS_PER_BLOB.uint64.toBytes(bigEndian))
+  transcript.update(n.uint64.toBytes(bigEndian))
+
+  var fieldBytes {.noInit.}: array[BYTES_PER_FIELD_ELEMENT, byte]
+  for i in 0 ..< n:
+    transcript.update(commitments_bytes[i])
+    fieldBytes.marshal(opening_challenges[i].toBig(), bigEndian)
+    transcript.update(fieldBytes)
+    fieldBytes.marshal(evals_at_challenges[i], bigEndian)
+    transcript.update(fieldBytes)
+    transcript.update(proof_bytes[i])
+
+  var blindingBytes {.noInit.}: array[32, byte]
+  transcript.finish(blindingBytes)
+  dst.fromDigest(blindingBytes)
+
 # Conversion
 # ------------------------------------------------------------
 
@@ -532,15 +566,10 @@ func verify_blob_kzg_proof_batch*(
 
     var randomBlindingFr {.noInit.}: Fr[BLS12_381]
     if not randomBlindingFr.getBatchBlindingFactor(secureRandomBytes):
-      # Fall back: hash all the Fiat-Shamir challenges
-      var transcript: sha256
-      transcript.init()
-      transcript.update(RANDOM_CHALLENGE_KZG_BATCH_DOMAIN)
-      transcript.update(cast[ptr UncheckedArray[byte]](opening_challenges).toOpenArray(0, n*sizeof(Fr[BLS12_381])-1))
-
-      var blindingBytes {.noInit.}: array[32, byte]
-      transcript.finish(blindingBytes)
-      randomBlindingFr.fromDigest(blindingBytes)
+      # Fall back: hash the whole batch
+      randomBlindingFr.batchBlindingFactorFiatShamir(
+        commitments_bytes, opening_challenges, evals_at_challenges,
+        proof_bytes, n)
 
     let linearIndepRandNumbers = allocHeapArrayAligned(Fr[BLS12_381], n, alignment = 64)
     linearIndepRandNumbers.computePowers(randomBlindingFr, n, skipOne = true)
