@@ -61,6 +61,16 @@ when defined(amd64): # TODO defined(i386) but it seems like RDTSC call is miscon
           : "memory"
         );""".}
 
+elif defined(arm64) and defined(macosx): # Apple silicon
+  from ../isa_arm64/cpudetect_arm64 import cpuName_arm64
+
+  const SupportsCPUName* = true
+  const SupportsGetTicks* = false
+    # The cycle counter, PMCCNTR_EL0, is privileged: macOS only exposes it to root, through the private kperf framework.
+    # The counter userspace can read, CNTVCT_EL0, ticks at a fixed 24 MHz, not with the cores' clock.
+
+  template cpuName*: untyped = cpuName_arm64()
+
 else:
   const SupportsCPUName* = false
   const SupportsGetTicks* = false

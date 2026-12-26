@@ -658,6 +658,8 @@ const testDesc: seq[tuple[path: string, useGMP: bool]] = @[
   # Signatures
   # NOTE: Requires OpenSSL version >=v3.3 for Keccak256 support
   # ("tests/ecdsa/t_ecdsa_verify_openssl.nim", false),
+  ("tests/lean_sphincs/t_lean_sphincs.nim", false),
+  ("tests/lean_sphincs/t_lean_sphincs_parallel.nim", false),
 
   # Proof systems
   # ----------------------------------------------------------
@@ -753,6 +755,7 @@ const benchDesc = [
   "bench_gmp_modexp",
   "bench_gmp_modmul",
   "bench_eth_bls_signatures",
+  "bench_lean_sphincs",
   "bench_eth_eip4844_kzg",
   "bench_eth_eip7594_peerdas",
   "bench_kzg_multiproofs",
@@ -1223,6 +1226,11 @@ task bench_hash_to_curve, "Run Hash-to-Curve benchmarks":
 # ------------------------------------------
 task bench_eth_bls_signatures, "Run Ethereum BLS signatures benchmarks - CC compiler":
   runBench("bench_eth_bls_signatures")
+
+# leanSPHINCS signatures
+# ------------------------------------------
+task bench_lean_sphincs, "Run leanSPHINCS signatures benchmarks":
+  runBench("bench_lean_sphincs")
 
 
 # EIP 4844 - KZG Polynomial Commitments
